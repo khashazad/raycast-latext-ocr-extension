@@ -51,6 +51,26 @@ describe("parsePreferences", () => {
     ).toThrowError(ConfigurationError);
   });
 
+  it("rejects a server URL with a query string", () => {
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com/?region=us",
+        apiToken: "secret-token",
+        requestTimeoutMs: "15000",
+      }),
+    ).toThrowError(ConfigurationError);
+  });
+
+  it("rejects a server URL with a fragment", () => {
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com/#section",
+        apiToken: "secret-token",
+        requestTimeoutMs: "15000",
+      }),
+    ).toThrowError(ConfigurationError);
+  });
+
   it("rejects a missing token", () => {
     expect(() =>
       parsePreferences({

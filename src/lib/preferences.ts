@@ -37,6 +37,12 @@ export function parsePreferences(
     );
   }
 
+  if (parsedUrl.search || parsedUrl.hash) {
+    throw new ConfigurationError(
+      "Server Base URL must not include query parameters or fragments.",
+    );
+  }
+
   if (!apiToken) {
     throw new ConfigurationError("API Token is required.");
   }
