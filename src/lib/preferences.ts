@@ -47,8 +47,13 @@ export function parsePreferences(
 
   let requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
   if (rawTimeout) {
+    if (!/^\d+$/.test(rawTimeout)) {
+      throw new ConfigurationError(
+        "Request Timeout (ms) must be a positive integer.",
+      );
+    }
     const parsedTimeout = Number(rawTimeout);
-    if (!Number.isInteger(parsedTimeout) || parsedTimeout <= 0) {
+    if (parsedTimeout <= 0) {
       throw new ConfigurationError(
         "Request Timeout (ms) must be a positive integer.",
       );
@@ -64,7 +69,20 @@ export function parsePreferences(
 }
 
 function readPreferenceValues(): ExtensionPreferences {
-  const { getPreferenceValues } = require("@raycast/api") as {
+  const globalGetPreferenceValues = (
+    globalThis as {
+      getPreferenceValues?: <T>() => T;
+    }
+  ).getPreferenceValues;
+
+  if (globalGetPreferenceValues) {
+    return globalGetPreferenceValues<ExtensionPreferences>();
+  }
+
+  const runtimeRequire = new Function("return require")() as <T>(
+    id: string,
+  ) => T;
+  const { getPreferenceValues } = runtimeRequire("@raycast/api") as {
     getPreferenceValues<T>(): T;
   };
 

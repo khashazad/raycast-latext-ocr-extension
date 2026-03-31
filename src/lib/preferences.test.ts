@@ -1,10 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ConfigurationError,
   getValidatedPreferences,
   parsePreferences,
 } from "./preferences";
+
+const getPreferenceValuesMock = vi.fn(() => ({
+  serverBaseUrl: "https://latex-ocr.example.com/",
+  apiToken: "secret-token",
+  requestTimeoutMs: "22000",
+}));
+
+afterEach(() => {
+  delete (
+    globalThis as { getPreferenceValues?: typeof getPreferenceValuesMock }
+  ).getPreferenceValues;
+  getPreferenceValuesMock.mockReset();
+});
 
 describe("parsePreferences", () => {
   it("normalizes a valid preference set", () => {
@@ -61,17 +74,34 @@ describe("parsePreferences", () => {
     ).toThrowError(ConfigurationError);
   });
 
-  it("validates explicit Raycast preference values", () => {
-    expect(
-      getValidatedPreferences({
-        serverBaseUrl: "https://latex-ocr.example.com/",
+  it("rejects non-decimal timeout text", () => {
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
         apiToken: "secret-token",
-        requestTimeoutMs: "22000",
+        requestTimeoutMs: "1e3",
       }),
-    ).toEqual({
+    ).toThrowError(ConfigurationError);
+
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
+        apiToken: "secret-token",
+        requestTimeoutMs: "0x10",
+      }),
+    ).toThrowError(ConfigurationError);
+  });
+
+  it("reads Raycast preference values and validates them", () => {
+    (
+      globalThis as { getPreferenceValues?: typeof getPreferenceValuesMock }
+    ).getPreferenceValues = getPreferenceValuesMock;
+
+    expect(getValidatedPreferences()).toEqual({
       serverBaseUrl: "https://latex-ocr.example.com",
       apiToken: "secret-token",
       requestTimeoutMs: 22000,
     });
+    expect(getPreferenceValuesMock).toHaveBeenCalledTimes(1);
   });
 });
