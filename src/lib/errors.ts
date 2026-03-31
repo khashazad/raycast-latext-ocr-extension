@@ -1,3 +1,10 @@
+export class ConfigurationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConfigurationError";
+  }
+}
+
 export class CaptureCanceledError extends Error {
   constructor(message = "Screenshot capture was cancelled.") {
     super(message);
@@ -33,23 +40,30 @@ export type FailureFeedback = {
 
 export function toFailureFeedback(error: unknown): FailureFeedback {
   if (error instanceof Error) {
-    switch (error.name) {
-      case "ConfigurationError":
-        return {
-          title: "Invalid extension configuration",
-          message: error.message,
-        };
-      case "CaptureCanceledError":
-        return { title: "Screenshot cancelled" };
-      case "AuthenticationError":
-        return { title: "Authentication failed", message: error.message };
-      case "InvalidResponseError":
-        return { title: "Invalid OCR response", message: error.message };
-      case "OcrServiceError":
-        return { title: "OCR request failed", message: error.message };
-      default:
-        return { title: "LaTeX OCR failed", message: error.message };
+    if (error instanceof ConfigurationError) {
+      return {
+        title: "Invalid extension configuration",
+        message: error.message,
+      };
     }
+
+    if (error instanceof CaptureCanceledError) {
+      return { title: "Screenshot cancelled" };
+    }
+
+    if (error instanceof AuthenticationError) {
+      return { title: "Authentication failed", message: error.message };
+    }
+
+    if (error instanceof InvalidResponseError) {
+      return { title: "Invalid OCR response", message: error.message };
+    }
+
+    if (error instanceof OcrServiceError) {
+      return { title: "OCR request failed", message: error.message };
+    }
+
+    return { title: "LaTeX OCR failed", message: error.message };
   }
 
   return { title: "LaTeX OCR failed" };

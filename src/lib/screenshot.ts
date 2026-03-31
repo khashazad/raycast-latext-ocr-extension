@@ -46,9 +46,7 @@ export function createScreenshotCapture(deps: ScreenshotDeps) {
       await deps.runCapture(targetPath);
       const file = await deps.readFile(targetPath);
       if (file.byteLength === 0) {
-        throw new CaptureCanceledError(
-          "Screenshot capture produced an empty image.",
-        );
+        throw new CaptureCanceledError();
       }
       return file;
     } catch (error) {

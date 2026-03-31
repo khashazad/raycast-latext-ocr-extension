@@ -1,11 +1,6 @@
-const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
+import { ConfigurationError } from "./errors";
 
-export class ConfigurationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ConfigurationError";
-  }
-}
+const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
 
 export type ExtensionPreferences = {
   serverBaseUrl: string;

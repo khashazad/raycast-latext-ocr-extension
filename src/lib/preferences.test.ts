@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ConfigurationError,
-  getValidatedPreferences,
-  parsePreferences,
-} from "./preferences";
+import { ConfigurationError } from "./errors";
+import { getValidatedPreferences, parsePreferences } from "./preferences";
 
 const getPreferenceValuesMock = vi.fn(() => ({
   serverBaseUrl: "https://latex-ocr.example.com/",
