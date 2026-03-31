@@ -96,6 +96,70 @@ describe("createScreenshotCapture", () => {
     await expect(captureScreenshot()).rejects.toThrowError("read failed");
     expect(unlink).toHaveBeenCalledWith("/tmp/equation.png");
   });
+
+  it("does not rely on dynamic eval to access closeMainWindow", async () => {
+    const originalFunction = globalThis.Function;
+    const closeMainWindow = vi.fn(async () => undefined);
+    const execFile = vi.fn(
+      (
+        _file: string,
+        _args: string[],
+        callback: (error: null, stdout: string, stderr: string) => void,
+      ) => callback(null, "", ""),
+    );
+    const readFile = vi.fn(async () => Buffer.from("png-bytes"));
+    const unlink = vi.fn(async () => undefined);
+
+    vi.resetModules();
+    vi.doMock("./raycast-api", () => ({
+      readCloseMainWindow: () => closeMainWindow,
+    }));
+    vi.doMock("node:child_process", () => ({
+      execFile,
+    }));
+    vi.doMock("node:fs/promises", () => ({
+      readFile,
+      unlink,
+    }));
+    vi.doMock("node:os", () => ({
+      tmpdir: () => "/tmp",
+    }));
+    vi.doMock("node:path", () => ({
+      join: (...parts: string[]) => parts.join("/"),
+    }));
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-31T00:00:00.000Z"));
+
+    globalThis.Function = vi
+      .fn<typeof Function>()
+      .mockImplementation(() => {
+        throw new Error("unsafe-eval blocked");
+      }) as typeof Function;
+
+    try {
+      const { captureScreenshot } = await import("./screenshot");
+
+      await expect(captureScreenshot()).resolves.toEqual(
+        Buffer.from("png-bytes"),
+      );
+      expect(closeMainWindow).toHaveBeenCalledTimes(1);
+      expect(execFile).toHaveBeenCalledWith(
+        "/usr/sbin/screencapture",
+        ["-i", "-x", "/tmp/latex-ocr-1774915200000.png"],
+        expect.any(Function),
+      );
+    } finally {
+      globalThis.Function = originalFunction;
+      vi.doUnmock("./raycast-api");
+      vi.doUnmock("node:child_process");
+      vi.doUnmock("node:fs/promises");
+      vi.doUnmock("node:os");
+      vi.doUnmock("node:path");
+      vi.resetModules();
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("toFailureFeedback", () => {
