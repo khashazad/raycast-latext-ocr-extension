@@ -1,4 +1,5 @@
 import { ConfigurationError } from "./errors";
+import { readPreferenceValues } from "./raycast-api";
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
 const MAX_NODE_TIMER_DELAY_MS = 2147483647;
@@ -72,27 +73,6 @@ export function parsePreferences(
     apiToken,
     requestTimeoutMs,
   };
-}
-
-function readPreferenceValues(): ExtensionPreferences {
-  const globalGetPreferenceValues = (
-    globalThis as {
-      getPreferenceValues?: <T>() => T;
-    }
-  ).getPreferenceValues;
-
-  if (globalGetPreferenceValues) {
-    return globalGetPreferenceValues<ExtensionPreferences>();
-  }
-
-  const runtimeRequire = new Function("return require")() as <T>(
-    id: string,
-  ) => T;
-  const { getPreferenceValues } = runtimeRequire("@raycast/api") as {
-    getPreferenceValues<T>(): T;
-  };
-
-  return getPreferenceValues<ExtensionPreferences>();
 }
 
 export function getValidatedPreferences(

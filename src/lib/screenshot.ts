@@ -5,29 +5,9 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { CaptureCanceledError } from "./errors";
+import { readCloseMainWindow } from "./raycast-api";
 
 const execFileAsync = promisify(execFile);
-
-function readCloseMainWindow(): () => Promise<void> {
-  const globalCloseMainWindow = (
-    globalThis as {
-      closeMainWindow?: () => Promise<void>;
-    }
-  ).closeMainWindow;
-
-  if (globalCloseMainWindow) {
-    return globalCloseMainWindow;
-  }
-
-  const runtimeRequire = new Function("return require")() as <T>(
-    id: string,
-  ) => T;
-  const { closeMainWindow } = runtimeRequire("@raycast/api") as {
-    closeMainWindow: () => Promise<void>;
-  };
-
-  return closeMainWindow;
-}
 
 type ScreenshotDeps = {
   closeMainWindow: () => Promise<void>;
