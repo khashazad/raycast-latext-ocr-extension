@@ -1,6 +1,7 @@
 import { ConfigurationError } from "./errors";
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
+const MAX_NODE_TIMER_DELAY_MS = 2147483647;
 
 export type ExtensionPreferences = {
   serverBaseUrl: string;
@@ -48,7 +49,11 @@ export function parsePreferences(
       );
     }
     const parsedTimeout = Number(rawTimeout);
-    if (!Number.isSafeInteger(parsedTimeout) || parsedTimeout <= 0) {
+    if (
+      !Number.isSafeInteger(parsedTimeout) ||
+      parsedTimeout <= 0 ||
+      parsedTimeout > MAX_NODE_TIMER_DELAY_MS
+    ) {
       throw new ConfigurationError(
         "Request Timeout (ms) must be a positive integer.",
       );

@@ -107,6 +107,26 @@ describe("parsePreferences", () => {
     ).toThrowError(ConfigurationError);
   });
 
+  it("accepts the Node timer ceiling", () => {
+    expect(
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
+        apiToken: "secret-token",
+        requestTimeoutMs: "2147483647",
+      }).requestTimeoutMs,
+    ).toBe(2147483647);
+  });
+
+  it("rejects timeout values above the Node timer ceiling", () => {
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
+        apiToken: "secret-token",
+        requestTimeoutMs: "3000000000",
+      }),
+    ).toThrowError(ConfigurationError);
+  });
+
   it("reads Raycast preference values and validates them", () => {
     (
       globalThis as { getPreferenceValues?: typeof getPreferenceValuesMock }
