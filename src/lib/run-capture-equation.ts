@@ -1,11 +1,8 @@
-import { toFailureFeedback } from "./errors";
+import { toFailureFeedback, type FailureFeedback } from "./errors";
 import type { OcrClient } from "./ocr-client";
 
 type SuccessHandler = (latex: string) => Promise<void>;
-type FailureHandler = (feedback: {
-  title: string;
-  message?: string;
-}) => Promise<void>;
+type FailureHandler = (feedback: FailureFeedback) => Promise<void>;
 
 type RunCaptureEquationOptions = {
   captureScreenshot: () => Promise<Buffer>;
