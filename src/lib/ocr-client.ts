@@ -11,6 +11,39 @@ export interface OcrClient {
 
 type FetchImplementation = typeof fetch;
 
+function isAbortError(error: unknown): boolean {
+  return (
+    (error instanceof Error && error.name === "AbortError") ||
+    (typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
+      (error as { name?: unknown }).name === "AbortError")
+  );
+}
+
+function normalizeOcrClientError(
+  error: unknown,
+  signal: AbortSignal,
+): AuthenticationError | InvalidResponseError | OcrServiceError {
+  if (
+    error instanceof AuthenticationError ||
+    error instanceof InvalidResponseError ||
+    error instanceof OcrServiceError
+  ) {
+    return error;
+  }
+
+  if (signal.aborted || isAbortError(error)) {
+    return new OcrServiceError("The OCR request timed out.");
+  }
+
+  if (error instanceof Error && error.message) {
+    return new OcrServiceError(error.message);
+  }
+
+  return new OcrServiceError();
+}
+
 export class Pix2texClient implements OcrClient {
   constructor(
     private readonly preferences: ValidatedPreferences,
@@ -63,11 +96,7 @@ export class Pix2texClient implements OcrClient {
 
       return latex;
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        throw new OcrServiceError("The OCR request timed out.");
-      }
-
-      throw error;
+      throw normalizeOcrClientError(error, controller.signal);
     } finally {
       clearTimeout(timeout);
     }
