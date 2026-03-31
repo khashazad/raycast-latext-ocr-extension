@@ -1,0 +1,73 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "latex-ocr",
+  "title": "LaTeX OCR",
+  "description": "Capture equation screenshots and copy LaTeX from a self-hosted pix2tex server",
+  "icon": "assets/extension-icon.svg",
+  "author": "khxsh",
+  "categories": [
+    "Developer Tools",
+    "Productivity"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "capture-equation",
+      "title": "Capture Equation to LaTeX",
+      "description": "Capture a screenshot of an equation and copy the recognized LaTeX to the clipboard",
+      "mode": "no-view",
+      "keywords": [
+        "latex",
+        "ocr",
+        "equation",
+        "math",
+        "screenshot"
+      ]
+    }
+  ],
+  "preferences": [
+    {
+      "name": "serverBaseUrl",
+      "title": "Server Base URL",
+      "description": "Base URL of the reverse-proxied pix2tex server",
+      "type": "textfield",
+      "required": true,
+      "placeholder": "https://latex-ocr.example.com"
+    },
+    {
+      "name": "apiToken",
+      "title": "API Token",
+      "description": "Bearer token sent to the OCR server",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "requestTimeoutMs",
+      "title": "Request Timeout (ms)",
+      "description": "OCR request timeout in milliseconds",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "15000"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.1.1",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "eslint": "^9.39.2",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "prettier --write . && tsc --noEmit",
+    "lint": "prettier --check . && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}
