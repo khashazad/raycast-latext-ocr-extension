@@ -92,6 +92,24 @@ describe("parsePreferences", () => {
     ).toThrowError(ConfigurationError);
   });
 
+  it("rejects timeout values that exceed safe integer range", () => {
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
+        apiToken: "secret-token",
+        requestTimeoutMs: "9".repeat(400),
+      }),
+    ).toThrowError(ConfigurationError);
+
+    expect(() =>
+      parsePreferences({
+        serverBaseUrl: "https://latex-ocr.example.com",
+        apiToken: "secret-token",
+        requestTimeoutMs: "9007199254740992",
+      }),
+    ).toThrowError(ConfigurationError);
+  });
+
   it("reads Raycast preference values and validates them", () => {
     (
       globalThis as { getPreferenceValues?: typeof getPreferenceValuesMock }

@@ -53,7 +53,7 @@ export function parsePreferences(
       );
     }
     const parsedTimeout = Number(rawTimeout);
-    if (parsedTimeout <= 0) {
+    if (!Number.isSafeInteger(parsedTimeout) || parsedTimeout <= 0) {
       throw new ConfigurationError(
         "Request Timeout (ms) must be a positive integer.",
       );
